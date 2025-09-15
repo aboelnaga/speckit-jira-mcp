@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockJiraConfig } from '../helpers/testConfig.js';
 
 describe('Jira Service Integration', () => {
   let jiraService: any;
@@ -6,13 +7,7 @@ describe('Jira Service Integration', () => {
   beforeAll(async () => {
     // This will fail initially - no implementation yet
     const { JiraService } = await import('../../src/services/JiraService.js');
-    jiraService = new JiraService({
-      baseUrl: process.env.JIRA_BASE_URL || 'https://test.atlassian.net',
-      username: process.env.JIRA_USERNAME || 'test@example.com',
-      apiToken: process.env.JIRA_API_TOKEN || 'test-token',
-      timeout: 5000,
-      rateLimit: 100,
-    });
+    jiraService = new JiraService(mockJiraConfig);
   });
 
   describe('Authentication', () => {

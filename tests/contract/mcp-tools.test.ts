@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockServerConfig } from '../helpers/testConfig.js';
 
 describe('MCP Tools API Contract', () => {
   let mcpServer: any;
@@ -6,7 +7,7 @@ describe('MCP Tools API Contract', () => {
   beforeAll(async () => {
     // This will fail initially - no implementation yet
     const { MCPServer } = await import('../../src/server/MCPServer.js');
-    mcpServer = new MCPServer();
+    mcpServer = new MCPServer(mockServerConfig);
   });
 
   describe('Tool Registration', () => {

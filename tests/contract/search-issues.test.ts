@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockJiraConfig } from '../helpers/testConfig.js';
 
 describe('Search Issues Tool Contract', () => {
   let searchIssuesTool: any;
@@ -6,7 +7,7 @@ describe('Search Issues Tool Contract', () => {
   beforeAll(async () => {
     // This will fail initially - no implementation yet
     const { SearchIssuesTool } = await import('../../src/tools/SearchIssuesTool.js');
-    searchIssuesTool = new SearchIssuesTool();
+    searchIssuesTool = new SearchIssuesTool(mockJiraConfig);
   });
 
   describe('Parameter Validation', () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockJiraConfig, mockConfluenceConfig } from '../helpers/testConfig.js';
 
 describe('Tool Registration Integration', () => {
   let toolRegistry: any;
@@ -12,7 +13,7 @@ describe('Tool Registration Integration', () => {
   describe('Tool Registration', () => {
     it('should register GetStoryContextTool', async () => {
       const { GetStoryContextTool } = await import('../../src/tools/GetStoryContextTool.js');
-      const tool = new GetStoryContextTool();
+      const tool = new GetStoryContextTool(mockJiraConfig, mockConfluenceConfig);
       
       toolRegistry.registerTool(tool);
       
@@ -27,7 +28,7 @@ describe('Tool Registration Integration', () => {
 
     it('should register SearchIssuesTool', async () => {
       const { SearchIssuesTool } = await import('../../src/tools/SearchIssuesTool.js');
-      const tool = new SearchIssuesTool();
+      const tool = new SearchIssuesTool(mockJiraConfig);
       
       toolRegistry.registerTool(tool);
       

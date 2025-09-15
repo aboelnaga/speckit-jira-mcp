@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockServerConfig, mockJiraConfig, mockConfluenceConfig } from '../helpers/testConfig.js';
 
 describe('Error Handling Integration', () => {
   let mcpServer: any;
@@ -11,21 +12,9 @@ describe('Error Handling Integration', () => {
     const { JiraService } = await import('../../src/services/JiraService.js');
     const { ConfluenceService } = await import('../../src/services/ConfluenceService.js');
 
-    mcpServer = new MCPServer();
-    jiraService = new JiraService({
-      baseUrl: 'https://test.atlassian.net',
-      username: 'test@example.com',
-      apiToken: 'test-token',
-      timeout: 5000,
-      rateLimit: 100,
-    });
-    confluenceService = new ConfluenceService({
-      baseUrl: 'https://test.atlassian.net',
-      username: 'test@example.com',
-      apiToken: 'test-token',
-      timeout: 5000,
-      rateLimit: 100,
-    });
+    mcpServer = new MCPServer(mockServerConfig);
+    jiraService = new JiraService(mockJiraConfig);
+    confluenceService = new ConfluenceService(mockConfluenceConfig);
 
     await mcpServer.start();
   });

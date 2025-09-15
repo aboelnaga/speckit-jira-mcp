@@ -45,7 +45,6 @@ export class MCPServer {
       await this.server.connect(transport);
       
       this.isRunning = true;
-      console.error('MCP Server started successfully');
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('Failed to start MCP Server:', errorMessage);
@@ -152,7 +151,7 @@ export class MCPServer {
       this.toolRegistry.registerTool(getStoryContextTool);
       this.toolRegistry.registerTool(searchIssuesTool);
 
-      console.error(`Registered ${this.toolRegistry.getToolCount()} tools`);
+      // Tools registered successfully
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('Failed to register tools:', errorMessage);

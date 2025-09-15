@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockConfluenceConfig } from '../helpers/testConfig.js';
 
 describe('Confluence Service Integration', () => {
   let confluenceService: any;
@@ -6,13 +7,7 @@ describe('Confluence Service Integration', () => {
   beforeAll(async () => {
     // This will fail initially - no implementation yet
     const { ConfluenceService } = await import('../../src/services/ConfluenceService.js');
-    confluenceService = new ConfluenceService({
-      baseUrl: process.env.CONFLUENCE_BASE_URL || 'https://test.atlassian.net',
-      username: process.env.CONFLUENCE_USERNAME || 'test@example.com',
-      apiToken: process.env.CONFLUENCE_API_TOKEN || 'test-token',
-      timeout: 5000,
-      rateLimit: 100,
-    });
+    confluenceService = new ConfluenceService(mockConfluenceConfig);
   });
 
   describe('Authentication', () => {

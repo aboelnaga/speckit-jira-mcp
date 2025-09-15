@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import { mockJiraConfig, mockConfluenceConfig } from '../helpers/testConfig.js';
 
 describe('Get Story Context Tool Contract', () => {
   let getStoryContextTool: any;
@@ -6,7 +7,7 @@ describe('Get Story Context Tool Contract', () => {
   beforeAll(async () => {
     // This will fail initially - no implementation yet
     const { GetStoryContextTool } = await import('../../src/tools/GetStoryContextTool.js');
-    getStoryContextTool = new GetStoryContextTool();
+    getStoryContextTool = new GetStoryContextTool(mockJiraConfig, mockConfluenceConfig);
   });
 
   describe('Parameter Validation', () => {
@@ -93,7 +94,7 @@ describe('Get Story Context Tool Contract', () => {
           searchDuration: expect.any(Number),
           apiCalls: expect.any(Number),
         }),
-        retrievedAt: expect.any(String),
+        retrievedAt: expect.any(Date),
         source: expect.any(String),
       });
     });
@@ -112,8 +113,8 @@ describe('Get Story Context Tool Contract', () => {
           key: expect.any(String),
           title: expect.any(String),
           status: expect.any(String),
-          created: expect.any(String),
-          updated: expect.any(String),
+          created: expect.any(Date),
+          updated: expect.any(Date),
           url: expect.stringMatching(/^https?:\/\/.+/),
           project: expect.any(String),
         });
@@ -135,7 +136,7 @@ describe('Get Story Context Tool Contract', () => {
           title: expect.any(String),
           content: expect.any(String),
           author: expect.any(String),
-          lastModified: expect.any(String),
+          lastModified: expect.any(Date),
           url: expect.stringMatching(/^https?:\/\/.+/),
           space: expect.any(String),
           version: expect.any(Number),
@@ -152,9 +153,7 @@ describe('Get Story Context Tool Contract', () => {
       };
 
       const result = await getStoryContextTool.execute(params);
-      expect(result.metadata.errors).toContain(
-        expect.stringContaining('Jira API')
-      );
+      expect(result.metadata.errors.some(error => error.includes('Jira API error'))).toBe(true);
     });
 
     it('should handle Confluence API errors gracefully', async () => {
@@ -165,9 +164,7 @@ describe('Get Story Context Tool Contract', () => {
       };
 
       const result = await getStoryContextTool.execute(params);
-      expect(result.metadata.errors).toContain(
-        expect.stringContaining('Confluence API')
-      );
+      expect(result.metadata.errors.some(error => error.includes('Confluence API error'))).toBe(true);
     });
   });
 });
