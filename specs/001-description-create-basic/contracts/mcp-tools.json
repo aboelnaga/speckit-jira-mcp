@@ -1,0 +1,466 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "MCP Jira Confluence Server Tools",
+    "version": "1.0.0",
+    "description": "Model Context Protocol tools for Jira and Confluence data orchestration"
+  },
+  "servers": [
+    {
+      "url": "stdio://",
+      "description": "MCP server via stdio transport"
+    }
+  ],
+  "paths": {
+    "/tools/get_story_context": {
+      "post": {
+        "summary": "Get story context from Jira and Confluence",
+        "description": "Retrieves comprehensive story context by aggregating data from Jira issues and related Confluence pages",
+        "operationId": "getStoryContext",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetStoryContextRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved story context",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetStoryContextResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/search_issues": {
+      "post": {
+        "summary": "Search Jira issues",
+        "description": "Search for Jira issues based on query parameters",
+        "operationId": "searchIssues",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchIssuesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchIssuesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetStoryContextRequest": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query for story context (issue key, title, or description)",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "includeConfluence": {
+            "type": "boolean",
+            "description": "Whether to include related Confluence pages",
+            "default": true
+          },
+          "maxIssues": {
+            "type": "integer",
+            "description": "Maximum number of Jira issues to return",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "maxPages": {
+            "type": "integer",
+            "description": "Maximum number of Confluence pages to return",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5
+          }
+        }
+      },
+      "GetStoryContextResponse": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request was successful"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StoryContext"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ContextMetadata"
+          }
+        }
+      },
+      "SearchIssuesRequest": {
+        "type": "object",
+        "required": ["jql"],
+        "properties": {
+          "jql": {
+            "type": "string",
+            "description": "Jira Query Language (JQL) query",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "maxResults": {
+            "type": "integer",
+            "description": "Maximum number of results to return",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "fields": {
+            "type": "array",
+            "description": "Specific fields to return",
+            "items": {
+              "type": "string"
+            },
+            "default": ["id", "key", "summary", "status", "assignee"]
+          }
+        }
+      },
+      "SearchIssuesResponse": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request was successful"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JiraIssue"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total number of issues found"
+          }
+        }
+      },
+      "StoryContext": {
+        "type": "object",
+        "required": ["jiraIssues", "confluencePages", "relationships", "retrievedAt", "source"],
+        "properties": {
+          "jiraIssues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JiraIssue"
+            }
+          },
+          "confluencePages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfluencePage"
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relationship"
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ContextMetadata"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when context was retrieved"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source system identifier"
+          }
+        }
+      },
+      "JiraIssue": {
+        "type": "object",
+        "required": ["id", "key", "title", "status", "created", "updated", "url", "project"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Jira issue ID"
+          },
+          "key": {
+            "type": "string",
+            "description": "Jira issue key (e.g., PROJ-123)"
+          },
+          "title": {
+            "type": "string",
+            "description": "Issue title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Issue description"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status"
+          },
+          "assignee": {
+            "type": "string",
+            "nullable": true,
+            "description": "Assigned user"
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority level"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of labels"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Jira issue URL"
+          },
+          "project": {
+            "type": "string",
+            "description": "Project key"
+          }
+        }
+      },
+      "ConfluencePage": {
+        "type": "object",
+        "required": ["id", "title", "content", "author", "lastModified", "url", "space", "version"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Confluence page ID"
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title"
+          },
+          "content": {
+            "type": "string",
+            "description": "Page content"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Short content excerpt"
+          },
+          "author": {
+            "type": "string",
+            "description": "Page author"
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last modification timestamp"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Confluence page URL"
+          },
+          "space": {
+            "type": "string",
+            "description": "Confluence space key"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page version number"
+          }
+        }
+      },
+      "Relationship": {
+        "type": "object",
+        "required": ["type", "sourceId", "targetId", "sourceType", "targetType", "confidence"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["documented_by", "references", "related_to", "blocked_by", "implements"],
+            "description": "Type of relationship"
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "Source entity ID"
+          },
+          "targetId": {
+            "type": "string",
+            "description": "Target entity ID"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": ["jira", "confluence"],
+            "description": "Source entity type"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": ["jira", "confluence"],
+            "description": "Target entity type"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Relationship confidence score"
+          }
+        }
+      },
+      "ContextMetadata": {
+        "type": "object",
+        "required": ["totalIssues", "totalPages", "searchQuery", "searchDuration", "apiCalls"],
+        "properties": {
+          "totalIssues": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total number of Jira issues found"
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total number of Confluence pages found"
+          },
+          "searchQuery": {
+            "type": "string",
+            "description": "Original search query"
+          },
+          "searchDuration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Search duration in milliseconds"
+          },
+          "apiCalls": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of API calls made"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of non-fatal errors encountered"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of warnings"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["success", "error"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request was successful",
+            "enum": [false]
+          },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "retryable"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code"
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable error message"
+              },
+              "details": {
+                "type": "object",
+                "description": "Additional error details"
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "Whether the error is retryable"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
