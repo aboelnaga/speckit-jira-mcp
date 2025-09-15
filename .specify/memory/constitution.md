@@ -1,50 +1,92 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Spec-Kit MCP Orchestrator Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. MCP-First Architecture
+Every feature must be exposed through the Model Context Protocol interface; Direct API integrations are prohibited - all external data access goes through existing MCP servers; Clear tool definitions with typed inputs/outputs required for all functionality
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Composition over Implementation
+Leverage existing battle-tested MCP servers (Atlassian Remote MCP, community MCPs) as data sources; Focus on orchestration, context building, and formatting logic; Never reimplement Jira/Confluence APIs - always compose existing solutions
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Context-Driven Development (NON-NEGOTIABLE)
+Every output must provide rich, actionable context for spec-driven development; Context includes: story details + related work + technical documentation + formatted spec-kit output; TDD mandatory: Write tests for context building → User approval → Implementation
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Smart Relationship Discovery
+Automatically discover relationships between Jira stories, epics, and Confluence documentation; Use components, labels, keywords, and explicit links to find relevant technical docs; Minimize manual input - maximize intelligent context assembly
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Spec-Kit Compatibility
+All outputs must be formatted for optimal consumption by Cursor's spec-kit workflow; Provide structured context that enables immediate development kickoff; Support multiple output formats: spec-kit, markdown, and raw structured data
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Integration Standards
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### External Dependencies
+- Atlassian Remote MCP as primary data source with local MCP fallback capability
+- Model Context Protocol SDK for server implementation
+- TypeScript for type safety across all integrations
+- Environment-based configuration for flexible deployment
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### Data Flow Requirements
+- Parallel API calls where possible to minimize latency
+- Graceful degradation when data sources are unavailable
+- Configurable timeouts and retry policies for external calls
+- Optional caching layer for frequently accessed documentation
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Output Quality Standards
+- All context must include source traceability (Jira keys, Confluence page IDs)
+- Outputs must be deterministic given the same inputs
+- Large responses must be paginated or summarized intelligently
+- Include confidence scores for automatically discovered relationships
+
+## Development Workflow
+
+### Tool Development Process
+1. Define tool schema with clear input/output types
+2. Write integration tests against mock MCP responses
+3. Implement context building logic with error handling
+4. Test against real Atlassian instances
+5. Validate spec-kit compatibility in Cursor environment
+
+### Testing Requirements
+- Unit tests for all context building logic
+- Integration tests against MCP server interfaces
+- End-to-end tests with real Jira/Confluence data
+- Performance tests for large epics and document sets
+- Spec-kit workflow validation tests
+
+### Configuration Management
+- Environment variables for all external service connections
+- Configurable limits for API calls and response sizes
+- Feature flags for experimental functionality
+- Space and project filtering capabilities
+
+## Quality Gates
+
+### Performance Standards
+- Context retrieval must complete within 10 seconds for single stories
+- Epic-level context limited to 50 stories maximum
+- Documentation search capped at 20 relevant documents
+- Concurrent request limits to prevent API rate limiting
+
+### Error Handling Requirements
+- Graceful fallback when primary MCP servers are unavailable
+- Clear error messages with actionable resolution steps
+- Partial success modes when some data sources fail
+- Comprehensive logging for debugging integration issues
+
+### Security Compliance
+- All authentication flows through existing MCP server OAuth
+- No direct storage of Atlassian credentials
+- Respect existing Jira/Confluence permission boundaries
+- Audit trail for all external API calls
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices for the Spec-Kit MCP Orchestrator project. All pull requests must demonstrate compliance with these principles. Complexity must be justified against the core goal of seamless spec-driven development. Use this constitution as the primary guidance for all architectural and implementation decisions.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments require:
+1. Documentation of the proposed change and rationale
+2. Impact assessment on existing integrations
+3. Migration plan for breaking changes
+4. Unanimous approval from core contributors
+
+**Version**: 1.0.0 | **Ratified**: 2025-01-15 | **Last Amended**: 2025-01-15
