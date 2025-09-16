@@ -1,0 +1,764 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Simple Jira Client API",
+    "description": "Direct Jira REST API client for story retrieval and search",
+    "version": "0.1.0",
+    "contact": {
+      "name": "Spec-Kit MCP Orchestrator",
+      "email": "support@speckit.dev"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://{domain}.atlassian.net/rest/api/3",
+      "description": "Jira Cloud instance",
+      "variables": {
+        "domain": {
+          "default": "your-domain",
+          "description": "Your Jira Cloud domain"
+        }
+      }
+    },
+    {
+      "url": "https://{domain}/rest/api/3",
+      "description": "Jira Server instance",
+      "variables": {
+        "domain": {
+          "default": "your-domain.com",
+          "description": "Your Jira Server domain"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "BasicAuth": []
+    }
+  ],
+  "paths": {
+    "/issue/{issueKey}": {
+      "get": {
+        "summary": "Get Issue by Key",
+        "description": "Retrieve a single Jira issue by its key",
+        "operationId": "getIssue",
+        "tags": ["Issues"],
+        "parameters": [
+          {
+            "name": "issueKey",
+            "in": "path",
+            "required": true,
+            "description": "The issue key (e.g., PROJ-123)",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]+-\\d+$",
+              "example": "PROJ-123"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of fields to include",
+            "schema": {
+              "type": "string",
+              "example": "key,summary,status,assignee"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of fields to expand",
+            "schema": {
+              "type": "string",
+              "example": "changelog,renderedFields"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issue retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JiraIssue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid issue key format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Issue not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JiraAPIError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "Search Issues",
+        "description": "Search for issues using JQL query",
+        "operationId": "searchIssues",
+        "tags": ["Search"],
+        "parameters": [
+          {
+            "name": "jql",
+            "in": "query",
+            "required": true,
+            "description": "JQL query string",
+            "schema": {
+              "type": "string",
+              "example": "project = PROJ AND status = 'To Do'"
+            }
+          },
+          {
+            "name": "startAt",
+            "in": "query",
+            "required": false,
+            "description": "Starting index of results",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "example": 0
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of results",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "example": 50
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of fields to include",
+            "schema": {
+              "type": "string",
+              "example": "key,summary,status,assignee"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of fields to expand",
+            "schema": {
+              "type": "string",
+              "example": "changelog,renderedFields"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JiraSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid JQL query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JiraAPIError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Basic authentication using username and API token"
+      }
+    },
+    "schemas": {
+      "JiraIssue": {
+        "type": "object",
+        "required": ["key", "summary", "status", "reporter", "created", "updated", "issueType", "project"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z]+-\\d+$",
+            "description": "Issue key",
+            "example": "PROJ-123"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Issue summary/title",
+            "example": "Implement user authentication"
+          },
+          "description": {
+            "type": "string",
+            "description": "Issue description",
+            "example": "Add JWT-based authentication to the API"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JiraStatus"
+          },
+          "assignee": {
+            "$ref": "#/components/schemas/JiraUser"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/JiraUser"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/JiraPriority"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Issue labels",
+            "example": ["bug", "high-priority"]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JiraComponent"
+            },
+            "description": "Project components"
+          },
+          "fixVersions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JiraVersion"
+            },
+            "description": "Fix versions"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp",
+            "example": "2024-01-15T10:30:00.000Z"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp",
+            "example": "2024-01-15T14:45:00.000Z"
+          },
+          "issueType": {
+            "$ref": "#/components/schemas/JiraIssueType"
+          },
+          "project": {
+            "$ref": "#/components/schemas/JiraProject"
+          }
+        }
+      },
+      "JiraStatus": {
+        "type": "object",
+        "required": ["id", "name", "category"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Status ID",
+            "example": "1"
+          },
+          "name": {
+            "type": "string",
+            "description": "Status name",
+            "example": "To Do"
+          },
+          "description": {
+            "type": "string",
+            "description": "Status description",
+            "example": "Issue is open and ready for work"
+          },
+          "category": {
+            "$ref": "#/components/schemas/JiraStatusCategory"
+          }
+        }
+      },
+      "JiraStatusCategory": {
+        "type": "object",
+        "required": ["id", "key", "colorName", "name"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Category ID",
+            "example": 2
+          },
+          "key": {
+            "type": "string",
+            "description": "Category key",
+            "example": "new"
+          },
+          "colorName": {
+            "type": "string",
+            "description": "Color name for UI",
+            "example": "blue-gray"
+          },
+          "name": {
+            "type": "string",
+            "description": "Category name",
+            "example": "To Do"
+          }
+        }
+      },
+      "JiraUser": {
+        "type": "object",
+        "required": ["accountId", "displayName", "avatarUrls", "active"],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "User account ID",
+            "example": "5b10a2844c20165700ede21g"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "User display name",
+            "example": "John Doe"
+          },
+          "emailAddress": {
+            "type": "string",
+            "format": "email",
+            "description": "User email address",
+            "example": "john.doe@example.com"
+          },
+          "avatarUrls": {
+            "$ref": "#/components/schemas/JiraAvatarUrls"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether user is active",
+            "example": true
+          }
+        }
+      },
+      "JiraAvatarUrls": {
+        "type": "object",
+        "required": ["16x16", "24x24", "32x32", "48x48"],
+        "properties": {
+          "16x16": {
+            "type": "string",
+            "format": "uri",
+            "description": "16x16 avatar URL",
+            "example": "https://avatar.example.com/16x16/user.png"
+          },
+          "24x24": {
+            "type": "string",
+            "format": "uri",
+            "description": "24x24 avatar URL",
+            "example": "https://avatar.example.com/24x24/user.png"
+          },
+          "32x32": {
+            "type": "string",
+            "format": "uri",
+            "description": "32x32 avatar URL",
+            "example": "https://avatar.example.com/32x32/user.png"
+          },
+          "48x48": {
+            "type": "string",
+            "format": "uri",
+            "description": "48x48 avatar URL",
+            "example": "https://avatar.example.com/48x48/user.png"
+          }
+        }
+      },
+      "JiraPriority": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Priority ID",
+            "example": "3"
+          },
+          "name": {
+            "type": "string",
+            "description": "Priority name",
+            "example": "Medium"
+          },
+          "iconUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Priority icon URL",
+            "example": "https://example.com/icons/medium.png"
+          }
+        }
+      },
+      "JiraComponent": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Component ID",
+            "example": "10000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Component name",
+            "example": "Authentication"
+          },
+          "description": {
+            "type": "string",
+            "description": "Component description",
+            "example": "User authentication and authorization"
+          }
+        }
+      },
+      "JiraVersion": {
+        "type": "object",
+        "required": ["id", "name", "released"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Version ID",
+            "example": "10000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Version name",
+            "example": "1.0.0"
+          },
+          "description": {
+            "type": "string",
+            "description": "Version description",
+            "example": "Initial release"
+          },
+          "released": {
+            "type": "boolean",
+            "description": "Whether version is released",
+            "example": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Release date",
+            "example": "2024-01-15"
+          }
+        }
+      },
+      "JiraIssueType": {
+        "type": "object",
+        "required": ["id", "name", "subtask"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Issue type ID",
+            "example": "10001"
+          },
+          "name": {
+            "type": "string",
+            "description": "Issue type name",
+            "example": "Story"
+          },
+          "description": {
+            "type": "string",
+            "description": "Issue type description",
+            "example": "A user story"
+          },
+          "iconUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Issue type icon URL",
+            "example": "https://example.com/icons/story.png"
+          },
+          "subtask": {
+            "type": "boolean",
+            "description": "Whether this is a subtask type",
+            "example": false
+          }
+        }
+      },
+      "JiraProject": {
+        "type": "object",
+        "required": ["id", "key", "name", "projectTypeKey", "avatarUrls"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Project ID",
+            "example": "10000"
+          },
+          "key": {
+            "type": "string",
+            "description": "Project key",
+            "example": "PROJ"
+          },
+          "name": {
+            "type": "string",
+            "description": "Project name",
+            "example": "My Project"
+          },
+          "projectTypeKey": {
+            "type": "string",
+            "description": "Project type key",
+            "example": "software"
+          },
+          "avatarUrls": {
+            "$ref": "#/components/schemas/JiraAvatarUrls"
+          }
+        }
+      },
+      "JiraSearchResult": {
+        "type": "object",
+        "required": ["issues", "total", "startAt", "maxResults"],
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JiraIssue"
+            },
+            "description": "Array of matching issues"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total number of matching issues",
+            "example": 25
+          },
+          "startAt": {
+            "type": "integer",
+            "description": "Starting index of results",
+            "example": 0
+          },
+          "maxResults": {
+            "type": "integer",
+            "description": "Maximum results per page",
+            "example": 50
+          },
+          "expand": {
+            "type": "string",
+            "description": "Expand parameters used",
+            "example": "changelog,renderedFields"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": ["error", "message", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Invalid issue key format"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code",
+            "example": "VALIDATION_ERROR"
+          },
+          "details": {
+            "type": "object",
+            "description": "Additional error details",
+            "example": {
+              "field": "issueKey",
+              "value": "invalid-key",
+              "expected": "PROJ-123"
+            }
+          }
+        }
+      },
+      "AuthenticationError": {
+        "type": "object",
+        "required": ["error", "message", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "AuthenticationError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Authentication failed"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code",
+            "example": "AUTHENTICATION_ERROR"
+          }
+        }
+      },
+      "NotFoundError": {
+        "type": "object",
+        "required": ["error", "message", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "NotFoundError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Issue not found"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code",
+            "example": "NOT_FOUND"
+          },
+          "issueKey": {
+            "type": "string",
+            "description": "Requested issue key",
+            "example": "PROJ-999"
+          }
+        }
+      },
+      "RateLimitError": {
+        "type": "object",
+        "required": ["error", "message", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "RateLimitError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Rate limit exceeded"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code",
+            "example": "RATE_LIMIT"
+          },
+          "retryAfter": {
+            "type": "integer",
+            "description": "Seconds to wait before retrying",
+            "example": 60
+          }
+        }
+      },
+      "JiraAPIError": {
+        "type": "object",
+        "required": ["error", "message", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "JiraAPIError"
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Internal server error"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code",
+            "example": "JIRA_API_ERROR"
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 500
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Issues",
+      "description": "Issue retrieval operations"
+    },
+    {
+      "name": "Search",
+      "description": "Issue search operations"
+    }
+  ]
+}
